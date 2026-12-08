@@ -1,100 +1,107 @@
 package br.senai.solicitacoes.app;
 
+import br.senai.solicitacoes.model.Status;
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
         GerenciadorSolicitacoes gerenciador = new GerenciadorSolicitacoes();
-        Scanner scanner = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in);
         int opcao = -1;
 
-        while (opcao != 0) {
-            System.out.println("\n=== SISTEMA DE SOLICITACOES INTERNAS ===");
-            System.out.println("1. Abrir novo chamado");
-            System.out.println("2. Atualizar status de um chamado");
-            System.out.println("3. Listar todos os chamados");
-            System.out.println("4. Ver historico de um chamado");
-            System.out.println("0. Sair");
-            System.out.print("Escolha uma opcao: ");
+        do {
+            System.out.println("\n--- Sistema de Solicitacoes ---");
+            System.out.println("1 - Abrir chamado");
+            System.out.println("2 - Atualizar status");
+            System.out.println("3 - Listar chamados");
+            System.out.println("4 - Ver historico");
+            System.out.println("0 - Sair");
+            System.out.print("Opcao: ");
 
             try {
-                opcao = Integer.parseInt(scanner.nextLine().trim());
+                opcao = Integer.parseInt(sc.nextLine().trim());
 
                 switch (opcao) {
                     case 1:
-                        System.out.print("Titulo do problema: ");
-                        String titulo = scanner.nextLine();
-                        System.out.print("Nome do solicitante: ");
-                        String solicitante = scanner.nextLine();
-                        System.out.print("Equipamento afetado: ");
-                        String equipamento = scanner.nextLine();
+                        System.out.print("Titulo: ");
+                        String titulo = sc.nextLine();
+                        System.out.print("Solicitante: ");
+                        String solicitante = sc.nextLine();
+                        System.out.print("Equipamento: ");
+                        String equipamento = sc.nextLine();
 
                         Solicitacao criada = gerenciador.registrarNovaTI(titulo, solicitante, equipamento);
-                        System.out.println("Chamado registrado com sucesso: " + criada);
+                        System.out.println("Chamado aberto: " + criada);
                         break;
 
                     case 2:
-                        System.out.print("Informe o ID do chamado: ");
-                        int idStatus = Integer.parseInt(scanner.nextLine().trim());
-                        System.out.print("Novo status (1 = EM_ANDAMENTO, 2 = CONCLUIDA): ");
-                        int tipoStatus = Integer.parseInt(scanner.nextLine().trim());
+                        System.out.print("ID do chamado: ");
+                        int id = Integer.parseInt(sc.nextLine().trim());
 
-                        if (tipoStatus != 1 && tipoStatus != 2) {
-                            System.out.println("Opcao de status invalida.");
+                        Status[] opcoesStatus = Status.values();
+                        System.out.println("Novo status:");
+                        for (int i = 0; i < opcoesStatus.length; i++) {
+                            System.out.println((i + 1) + " - " + opcoesStatus[i]);
+                        }
+                        System.out.print("Escolha: ");
+                        int escolha = Integer.parseInt(sc.nextLine().trim());
+
+                        if (escolha < 1 || escolha > opcoesStatus.length) {
+                            System.out.println("Status invalido.");
                             break;
                         }
 
-                        Solicitacao.Status novoStatus = (tipoStatus == 1)
-                                ? Solicitacao.Status.EM_ATENDIMENTO
-                                : Solicitacao.Status.CONCLUIDA;
+                        Status novoStatus = opcoesStatus[escolha - 1];
+                        System.out.print("Observacao: ");
+                        String obs = sc.nextLine();
 
-                        System.out.print("Observacao do atendimento: ");
-                        String obs = scanner.nextLine();
-
-                        gerenciador.atualizarStatus(idStatus, novoStatus, obs);
-                        System.out.println("Status atualizado com sucesso.");
+                        gerenciador.atualizarStatus(id, novoStatus, obs);
+                        System.out.println("Status atualizado.");
                         break;
 
                     case 3:
-                        System.out.println("\n--- CHAMADOS REGISTRADOS ---");
-                        if (gerenciador.listarTodas().isEmpty()) {
+                        List<Solicitacao> lista = gerenciador.listarTodas();
+                        if (lista.isEmpty()) {
                             System.out.println("Nenhum chamado cadastrado.");
                         } else {
-                            for (Solicitacao item : gerenciador.listarTodas()) {
-                                System.out.println(item);
+                            System.out.println("\nChamados:");
+                            for (Solicitacao s : lista) {
+                                System.out.println(s);
                             }
                         }
                         break;
 
                     case 4:
-                        System.out.print("Informe o ID do chamado: ");
-                        int idHist = Integer.parseInt(scanner.nextLine().trim());
-                        Solicitacao encontrada = gerenciador.buscarPorId(idHist);
-                        if (encontrada == null) {
+                        System.out.print("ID do chamado: ");
+                        int idBusca = Integer.parseInt(sc.nextLine().trim());
+                        Solicitacao chamado = gerenciador.buscarPorId(idBusca);
+
+                        if (chamado == null) {
                             System.out.println("Chamado nao encontrado.");
                         } else {
-                            System.out.println("\n--- HISTORICO DO CHAMADO #" + idHist + " ---");
-                            for (String evento : encontrada.getHistorico()) {
-                                System.out.println("* " + evento);
+                            System.out.println("\nHistorico do chamado #" + idBusca + ":");
+                            for (String evento : chamado.getHistorico()) {
+                                System.out.println("- " + evento);
                             }
                         }
                         break;
 
                     case 0:
-                        System.out.println("Encerrando o sistema.");
+                        System.out.println("Saindo...");
                         break;
 
                     default:
                         System.out.println("Opcao invalida.");
                 }
             } catch (NumberFormatException e) {
-                System.out.println("Erro: digite apenas numeros validos.");
-            } catch (IllegalArgumentException | IllegalStateException e) {
-                System.out.println("Aviso de regra de negocio: " + e.getMessage());
+                System.out.println("Digite um numero valido.");
+            } catch (RuntimeException e) {
+                System.out.println("Erro: " + e.getMessage());
             }
-        }
+        } while (opcao != 0);
 
-        scanner.close();
+        sc.close();
     }
 }

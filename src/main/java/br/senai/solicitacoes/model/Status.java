@@ -1,10 +1,20 @@
 package br.senai.solicitacoes.model;
 
 public enum Status {
-    ABERTA,
-    EM_ATENDIMENTO,
-    PAUSADA,
-    CONCLUIDA,
-    CANCELADA
-;
+    ABERTA("Aberta"),
+    EM_ATENDIMENTO("Em atendimento"),
+    PAUSADA("Pausada"),
+    CONCLUIDA("Concluida"),
+    CANCELADA("Cancelada");
+
+    private String descricao;
+
+    Status(String descricao) {
+        this.descricao = descricao;
+    }
+
+    @Override
+    public String toString() {
+        return descricao;
+    }
 }

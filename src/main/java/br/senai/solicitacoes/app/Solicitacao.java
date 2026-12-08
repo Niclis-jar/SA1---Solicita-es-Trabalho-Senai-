@@ -1,19 +1,18 @@
 package br.senai.solicitacoes.app;
+
+import br.senai.solicitacoes.model.Status;
 import java.util.ArrayList;
 import java.util.List;
+
 public abstract class Solicitacao {
 
-    public enum Status {
-        ABERTA, EM_ATENDIMENTO, PAUSADA, CONCLUIDA, CANCELADA
-    }
-
-    private final int id;
-    private final String titulo;
-    private final String solicitante;
+    private int id;
+    private String titulo;
+    private String solicitante;
     private Status status;
-    private final List<String> historico;
+    private List<String> historico;
 
-public Solicitacao(int id, String titulo, String solicitante) {
+    public Solicitacao(int id, String titulo, String solicitante) {
         if (titulo == null || titulo.isBlank() || solicitante == null || solicitante.isBlank()) {
             throw new IllegalArgumentException("Titulo e solicitante sao obrigatorios.");
         }
@@ -22,17 +21,22 @@ public Solicitacao(int id, String titulo, String solicitante) {
         this.solicitante = solicitante.trim();
         this.status = Status.ABERTA;
         this.historico = new ArrayList<>();
-        this.historico.add("Solicitacao aberta por " + this.solicitante);
+        this.historico.add("Aberto por " + this.solicitante);
     }
 
     public abstract int getPrazoHoras();
 
     public void alterarStatus(Status novoStatus, String observacao) {
-        if (this.status == Status.CONCLUIDA) {
-            throw new IllegalStateException("Solicitacao concluida nao pode ser alterada.");
+        if (status == Status.CONCLUIDA || status == Status.CANCELADA) {
+            throw new IllegalStateException("Chamado finalizado nao pode ser alterado.");
         }
-        this.status = novoStatus;
-        this.historico.add("Status alterado para " + novoStatus + " (" + observacao + ")");
+        status = novoStatus;
+
+        String registro = "Status alterado para " + novoStatus;
+        if (observacao != null && !observacao.isBlank()) {
+            registro += " - " + observacao.trim();
+        }
+        historico.add(registro);
     }
 
     public int getId() {

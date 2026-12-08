@@ -2,12 +2,12 @@ package br.senai.solicitacoes.app;
 
 public class SolicitacaoTI extends Solicitacao {
 
-    private final String equipamento;
+    private String equipamento;
 
-public SolicitacaoTI(int id, String titulo, String solicitante, String equipamento) {
+    public SolicitacaoTI(int id, String titulo, String solicitante, String equipamento) {
         super(id, titulo, solicitante);
         if (equipamento == null || equipamento.isBlank()) {
-            throw new IllegalArgumentException("O equipamento e obrigatorio.");
+            throw new IllegalArgumentException("Informe o equipamento.");
         }
         this.equipamento = equipamento.trim();
     }
